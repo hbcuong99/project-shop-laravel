@@ -3,35 +3,54 @@
 namespace App\Http\Requests\Post;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class CreateFormRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     *
-     * @return bool
-     */
-    public function authorize()
+    public function authorize(): bool
     {
         return true;
     }
 
     /**
-     * Get the validation rules that apply to the request.
-     *
+     * Blank optional fields are stored as empty values: the columns are not nullable.
+     */
+    protected function prepareForValidation(): void
+    {
+        $this->merge([
+            'parent_id' => $this->input('parent_id') ?? 0,
+            'description' => $this->input('description') ?? '',
+            'content' => $this->input('content') ?? '',
+        ]);
+    }
+
+    /**
      * @return array<string, mixed>
      */
-    public function rules()
+    public function rules(): array
     {
         return [
-            'name' => 'required'
+            'name' => 'required|string|max:255',
+            // 0 means "top level"; an item cannot be its own parent.
+            'parent_id' => [
+                'required',
+                'integer',
+                Rule::when($this->input('parent_id') != 0, 'exists:posts,id'),
+                Rule::notIn([$this->route('post')?->id]),
+            ],
+            'description' => 'present|string',
+            'content' => 'present|string',
+            'active' => 'required|boolean',
         ];
     }
 
-    public function messages()
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
     {
         return [
-            'name.required' => 'Please enter post name'
+            'name.required' => 'Please enter post name',
         ];
     }
 }

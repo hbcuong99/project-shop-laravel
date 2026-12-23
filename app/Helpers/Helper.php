@@ -1,97 +1,87 @@
 <?php
 
 namespace App\Helpers;
+
 use Illuminate\Support\Str;
 
+/**
+ * Small HTML builders used by the views. The returned markup is printed
+ * unescaped, so every stored value must go through e() here.
+ */
 class Helper
 {
-    public static function menu($menus, $parent_id = 0, $char = ''){
+    public static function menu($menus, $parent_id = 0, $char = ''): string
+    {
+        return self::rows($menus, 'menus', $parent_id, $char);
+    }
+
+    public static function post($posts, $parent_id = 0, $char = ''): string
+    {
+        return self::rows($posts, 'posts', $parent_id, $char);
+    }
+
+    /**
+     * Admin table rows for a tree of categories or posts.
+     */
+    protected static function rows($items, string $section, $parent_id, string $char): string
+    {
         $html = '';
 
-        foreach ($menus as $key => $menu){
-            if($menu->parent_id == $parent_id){
+        foreach ($items as $item) {
+            if ($item->parent_id == $parent_id) {
                 $html .= '
                 <tr>
-                    <td>' . $menu->id .'</td>
-                    <td>' . $char . $menu->name .'</td>
-                    <td>' . self::active($menu->active) .'</td>
-                    <td>' . $menu->updated_at .'</td>
+                    <td>'.$item->id.'</td>
+                    <td>'.$char.e($item->name).'</td>
+                    <td>'.self::active($item->active).'</td>
+                    <td>'.$item->updated_at.'</td>
                     <td>
-                        <a class="btn btn-primary btn-sm" href="/admin/menus/edit/' . $menu->id . '">
+                        <a class="btn btn-primary btn-sm" href="/admin/'.$section.'/edit/'.$item->id.'">
                         <i class="fas fa-edit"></i>
                         </a>
                         <a href="#" class="btn btn-danger btn-sm"
-                            onclick="removeRow(' . $menu->id . ', \'/admin/menus/destroy\')">
+                            onclick="removeRow('.$item->id.', \'/admin/'.$section.'/destroy\')">
                             <i class="fas fa-trash"></i>
                         </a>
                     </td>
                 </tr>
                 ';
 
-                unset($menus[$key]);
-
-                $html .= self::menu($menus, $menu->id, $char .'--');
+                $html .= self::rows($items, $section, $item->id, $char.'--');
             }
         }
+
         return $html;
     }
 
-    public static function active ($active = 0) : string
+    public static function active($active = 0): string
     {
         return $active == 0 ? '<span class="btn btn-danger btn-xs">NO</span>'
                 : '<span class="btn btn-success btn-xs">YES</span>';
     }
 
-    public static function post($posts, $parent_id = 0, $char = ''){
-        $html = '';
-
-        foreach ($posts as $key => $post){
-            if($post->parent_id == $parent_id){
-                $html .= '
-                <tr>
-                    <td>' . $post->id .'</td>
-                    <td>' . $post->name .'</td>
-                    <td>' . self::active($post->active) .'</td>
-                    <td>' . $post->updated_at .'</td>
-                    <td>
-                        <a class="btn btn-primary btn-sm" href="/admin/posts/edit/' . $post->id . '">
-                        <i class="fas fa-edit"></i>
-                        </a>
-                        <a href="#" class="btn btn-danger btn-sm"
-                            onclick="removeRow(' . $post->id . ', \'/admin/posts/destroy\')">
-                            <i class="fas fa-trash"></i>
-                        </a>
-                    </td>
-                </tr>
-                ';
-
-                unset($posts[$key]);
-
-                $html .= self::post($posts, $post->id, $char .'--');
-            }
-        }
-        return $html;
-    }
-
-    public static function menus($menus, $parent_id = 0) : string
+    /**
+     * Nested list items for the storefront navigation.
+     */
+    public static function menus($menus, $parent_id = 0): string
     {
         $html = '';
-        foreach ($menus as $key => $menu) {
-            if($menu->parent_id == $parent_id) {
+
+        foreach ($menus as $menu) {
+            if ($menu->parent_id == $parent_id) {
                 $html .= '
                     <li>
-                        <a href="/category/' . $menu->id . '-' . Str::slug($menu->name, '-') .'.html">
-                            ' . $menu->name . '
+                        <a href="/category/'.$menu->id.'-'.Str::slug($menu->name).'.html">
+                            '.e($menu->name).'
                         </a>';
-
-                unset($menus[$key]);
 
                 if (self::isChild($menus, $menu->id)) {
                     $html .= '<ul class="sub-menu">';
                     $html .= self::menus($menus, $menu->id);
-                    $html .='</ul>';
+                    $html .= '</ul>';
                 }
-                    $html .='</li>
+
+                $html .= '</li>
                 ';
             }
         }
@@ -99,10 +89,10 @@ class Helper
         return $html;
     }
 
-    public static function isChild($menus, $id) : bool
+    public static function isChild($menus, $id): bool
     {
         foreach ($menus as $menu) {
-            if($menu->parent_id == $id) {
+            if ($menu->parent_id == $id) {
                 return true;
             }
         }
@@ -110,10 +100,25 @@ class Helper
         return false;
     }
 
-    public static function price ($price = 0, $priceSale = 0){
-        if ( $price != 0 ) return number_format($price);
-        if ( $priceSale != 0 ) return number_format($priceSale);
-        return '<a href="/contract.html">Contract</a>';
+    public static function money(int $amount): string
+    {
+        return number_format($amount, 0, '', '.');
+    }
 
+    /**
+     * Price label: the sale price next to the crossed-out original, or a
+     * note when the product has no price.
+     */
+    public static function price($price = 0, $priceSale = 0): string
+    {
+        if ($price != 0 && $priceSale != 0) {
+            return '<del>'.self::money($price).'</del> '.self::money($priceSale);
+        }
+
+        if ($price != 0 || $priceSale != 0) {
+            return self::money($price ?: $priceSale);
+        }
+
+        return 'Contact us';
     }
 }

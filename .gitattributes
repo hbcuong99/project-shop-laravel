@@ -7,5 +7,13 @@
 *.php diff=php
 
 /.github export-ignore
-CHANGELOG.md export-ignore
-.styleci.yml export-ignore
+
+# Third-party code: left out of the language statistics.
+/public/template/** linguist-vendored
+
+# Original template downloads, kept for reference and not used by the
+# application: also left out of release archives.
+/AdminLTE-3.2.0/** linguist-vendored
+/AdminLTE-3.2.0 export-ignore
+/khkzuztggmlehaea/** linguist-vendored
+/khkzuztggmlehaea export-ignore

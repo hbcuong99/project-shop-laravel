@@ -7,59 +7,53 @@ use Illuminate\Support\Facades\Session;
 
 class PostService
 {
-    public function getParent() {
-        return Post::where('parent_id', 0)->get();
-    }
-
-    public function getAll(){
-        return Post::orderbyDesc('id')->paginate(20);
-    }
-
-    public function create($request){
-        try{
-            Post::create([
-                'name' => (string) $request->input('name'),
-                'parent_id' => (int) $request->input('parent_id'),
-                'description' => (string) $request->input('description'),
-                'content' => (string) $request->input('content'),
-                'active' => (string) $request->input('active')
-            ]);
-
-            Session::flash('success', 'Create a successful');
-
-        } catch (Exception $err){
-            Session::flash('error', $err->getMessage());
-            return false;
-
-        }
-
-        return true;
-
-    }
-
-    public function destroy($request){
-        $id = (int) $request->input('id');
-        $menu = Post::where('id', $id)->first();
-        if($menu){
-            return Post::where('id', $id)->orWhere('parent_id', $id)->delete();
-        }
-
-        return false;
-    }
-
-    public function update($request, $post) : bool
+    /**
+     * Top-level posts an item can be placed under.
+     */
+    public function getParent(?int $exceptId = null)
     {
-        if ($request->input('parent_id') != $post->id){
-            $post->parent_id = (int) $request->input('parent_id');
-        }
-        $post->name = (string) $request->input('name');
-        $post->description = (string) $request->input('description');
-        $post->content = (string) $request->input('content');
-        $post->active = (string) $request->input('active');
-        $post->save();
-
-        Session::flash('success', 'Post update successful');
-        return true;
+        return Post::where('parent_id', 0)
+            ->when($exceptId, fn ($query) => $query->whereKeyNot($exceptId))
+            ->get();
     }
 
+    /**
+     * Every post: the list is drawn as a tree, so it cannot be split into pages.
+     */
+    public function getAll()
+    {
+        return Post::orderbyDesc('id')->get();
+    }
+
+    /**
+     * @param  array<string, mixed>  $data  Validated post fields
+     */
+    public function create(array $data): void
+    {
+        Post::create($data);
+        Session::flash('success', 'Post created');
+    }
+
+    /**
+     * Delete a post together with its direct children.
+     */
+    public function destroy($request): bool
+    {
+        $post = Post::find((int) $request->input('id'));
+
+        if ($post === null) {
+            return false;
+        }
+
+        return Post::whereKey($post->id)->orWhere('parent_id', $post->id)->delete() > 0;
+    }
+
+    /**
+     * @param  array<string, mixed>  $data  Validated post fields
+     */
+    public function update(array $data, Post $post): void
+    {
+        $post->update($data);
+        Session::flash('success', 'Post update successful');
+    }
 }

@@ -1,66 +1,99 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Laravel Shop
 
-<p align="center">
-<a href="https://travis-ci.org/laravel/framework"><img src="https://travis-ci.org/laravel/framework.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+[![CI](https://github.com/hbcuong99/project-shop-laravel/actions/workflows/ci.yml/badge.svg)](https://github.com/hbcuong99/project-shop-laravel/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-## About Laravel
+A small online shop built with Laravel 13: a storefront where guests browse
+products and place orders, and an admin area to manage the catalogue and read
+the orders.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+![Home page](docs/screenshots/home.jpg)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Features
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+**Storefront**
 
-## Learning Laravel
+- Home page with a slider, category banners and a "Load more" product list
+- Two-level category menu; category pages sorted by price
+- Product pages with sale prices and other products from the shop
+- Cart kept in the session, and checkout without an account
+- Confirmation e-mail, sent during the request or through a queue
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+**Admin area** (`/admin`)
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+- Dashboard with totals
+- Create, edit, hide and delete categories, products, posts and sliders
+- Rich text descriptions and image upload
+- Order list and order details
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains over 2000 video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Screenshots
 
-## Laravel Sponsors
+| Category | Product |
+| --- | --- |
+| ![Category page](docs/screenshots/category.jpg) | ![Product page](docs/screenshots/product.jpg) |
+| **Cart and checkout** | **Order details** |
+| ![Cart](docs/screenshots/cart.jpg) | ![Order details](docs/screenshots/admin-order.jpg) |
+| **Dashboard** | **Product form** |
+| ![Admin dashboard](docs/screenshots/admin-dashboard.jpg) | ![Product form](docs/screenshots/admin-product-form.jpg) |
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the Laravel [Patreon page](https://patreon.com/taylorotwell).
+## Quick start
 
-### Premium Partners
+You need PHP 8.3 or later, Composer 2 and MySQL 8 (or SQLite). Node.js is not
+needed.
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Cubet Techno Labs](https://cubettech.com)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[Many](https://www.many.co.uk)**
-- **[Webdock, Fast VPS Hosting](https://www.webdock.io/en)**
-- **[DevSquad](https://devsquad.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[OP.GG](https://op.gg)**
-- **[WebReinvent](https://webreinvent.com/?utm_source=laravel&utm_medium=github&utm_campaign=patreon-sponsors)**
-- **[Lendio](https://lendio.com)**
+```bash
+git clone https://github.com/hbcuong99/project-shop-laravel.git
+cd project-shop-laravel
+composer install
+cp .env.example .env
+php artisan key:generate
+# Create the database and set DB_* in .env, then:
+php artisan migrate --seed
+php artisan storage:link
+php artisan serve
+```
+
+Open <http://localhost:8000>. The admin area is at
+<http://localhost:8000/admin>; the demo data creates the user
+`admin@example.com` with the password `password`, for local use only.
+
+The [installation guide](docs/INSTALLATION.md) covers SQLite, e-mail, queues
+and production.
+
+## Documentation
+
+- [Installation guide](docs/INSTALLATION.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [HTTP endpoints](docs/API.md)
+- [Changelog](CHANGELOG.md)
+
+## Tests
+
+```bash
+composer test   # PHPUnit on in-memory SQLite
+composer lint   # code style (Laravel Pint)
+```
+
+GitHub Actions runs both on every pull request, with PHP 8.3 to 8.5 and on
+MySQL.
+
+## Known limitations
+
+- There is no online payment, stock management or order status.
+- Every user can manage everything; there are no roles.
+- These template elements are visible but do nothing yet: search, the price
+  range filter, coupons, wishlist, newsletter, and the "Additional information"
+  and "Reviews" tabs, which show sample text.
+- Posts can be managed in the admin area but are not shown in the shop.
 
 ## Contributing
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+See [CONTRIBUTING.md](CONTRIBUTING.md). Please report security problems as
+described in [SECURITY.md](SECURITY.md), not in a public issue.
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+The application code is released under the [MIT license](LICENSE). The bundled
+templates and libraries have their own terms; read the
+[third-party notices](THIRD_PARTY_NOTICES.md) before using the project
+commercially.

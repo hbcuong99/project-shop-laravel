@@ -31,19 +31,21 @@
                 <tr>
                     <td class="column-1">
                         <div class="how-itemcart1">
-                            <img src="{{ $cart->product->thumb }}" alt="IMG" style="width: 100px">
+                            @if($cart->product)
+                            <img src="{{ $cart->product->thumb }}" alt="{{ $cart->product->name }}" style="width: 100px">
+                        @endif
                         </div>
                     </td>
-                    <td class="column-2">{{ $cart->product->name }}</td>
-                    <td class="column-3">{{ number_format($cart->price, 0, '', '.') }}</td>
+                    <td class="column-2">{{ $cart->product->name ?? 'Deleted product #'.$cart->product_id }}</td>
+                    <td class="column-3">{{ \App\Helpers\Helper::money($cart->price) }}</td>
                     <td class="column-4">{{ $cart->pty }}</td>
-                    <td class="column-5">{{ number_format($price, 0, '', '.') }}</td>
+                    <td class="column-5">{{ \App\Helpers\Helper::money($price) }}</td>
 
                 </tr>
             @endforeach
                 <tr>
                     <td colspan="4" class="text-right">Total amount</td>
-                    <td>{{ number_format($total, 0, '', '.') }}</td>
+                    <td>{{ \App\Helpers\Helper::money($total) }}</td>
                 </tr>
             </tbody>
         </table>

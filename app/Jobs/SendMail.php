@@ -2,38 +2,26 @@
 
 namespace App\Jobs;
 
-use App\Mail\OrderShipped;
+use App\Mail\OrderPlaced;
+use App\Models\Customer;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Mail;
 
+/**
+ * Sends the order confirmation to the customer.
+ */
 class SendMail implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
-    protected $email;
+    public function __construct(protected Customer $customer) {}
 
-    /**
-     * Create a new job instance.
-     *
-     * @return void
-     */
-    public function __construct($email)
+    public function handle(): void
     {
-        $this->email = $email;
-    }
-
-    /**
-     * Execute the job.
-     *
-     * @return void
-     */
-    public function handle()
-    {
-        Mail::to($this->email)->send(new OrderShipped());
+        Mail::to($this->customer->email)->send(new OrderPlaced($this->customer));
     }
 }

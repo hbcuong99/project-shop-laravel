@@ -198,4 +198,16 @@ return [
 
     'same_site' => 'lax',
 
+    /*
+    |--------------------------------------------------------------------------
+    | Session Serialization
+    |--------------------------------------------------------------------------
+    |
+    | The shop only keeps scalars and arrays in the session, so JSON is enough
+    | and avoids unserializing PHP objects if the APP_KEY ever leaks.
+    |
+    */
+
+    'serialization' => 'json',
+
 ];

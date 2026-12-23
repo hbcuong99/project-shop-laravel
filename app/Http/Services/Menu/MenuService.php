@@ -1,73 +1,69 @@
 <?php
 
 namespace App\Http\Services\Menu;
-use App\Models\Menu;
-use Exception;
-use Illuminate\Support\Facades\Session;
 
+use App\Models\Menu;
+use Illuminate\Support\Facades\Session;
 
 class MenuService
 {
-    public function getParent() {
-        return Menu::where('parent_id', 0)->get();
+    /**
+     * Top-level categories an item can be placed under.
+     */
+    public function getParent(?int $exceptId = null)
+    {
+        return Menu::where('parent_id', 0)
+            ->when($exceptId, fn ($query) => $query->whereKeyNot($exceptId))
+            ->get();
     }
 
-    public function show() {
+    public function show()
+    {
         return Menu::select('id', 'name')
             ->where('parent_id', 0)
+            ->where('active', 1)
             ->orderbyDesc('id')
             ->get();
     }
 
-    public function getAll(){
-        return Menu::orderbyDesc('id')->paginate(20);
-    }
-
-    public function create($request){
-        try{
-            Menu::create([
-                'name' => (string) $request->input('name'),
-                'parent_id' => (int) $request->input('parent_id'),
-                'description' => (string) $request->input('description'),
-                'content' => (string) $request->input('content'),
-                'active' => (string) $request->input('active')
-            ]);
-
-            Session::flash('success', 'Create a successful');
-
-        } catch (Exception $err){
-            Session::flash('error', $err->getMessage());
-            return false;
-
-        }
-
-        return true;
-
-    }
-
-    public function destroy($request){
-        $id = (int) $request->input('id');
-        $menu = Menu::where('id', $id)->first();
-        if($menu){
-            return Menu::where('id', $id)->orWhere('parent_id', $id)->delete();
-        }
-
-        return false;
-    }
-
-    public function update($request, $menu) : bool
+    /**
+     * Every category: the list is drawn as a tree, so it cannot be split into pages.
+     */
+    public function getAll()
     {
-        if ($request->input('parent_id') != $menu->id){
-            $menu->parent_id = (int) $request->input('parent_id');
-        }
-        $menu->name = (string) $request->input('name');
-        $menu->description = (string) $request->input('description');
-        $menu->content = (string) $request->input('content');
-        $menu->active = (string) $request->input('active');
-        $menu->save();
+        return Menu::orderbyDesc('id')->get();
+    }
 
+    /**
+     * @param  array<string, mixed>  $data  Validated category fields
+     */
+    public function create(array $data): void
+    {
+        Menu::create($data);
+        Session::flash('success', 'Category created');
+    }
+
+    /**
+     * Delete a category together with its direct children.
+     */
+    public function destroy($request): bool
+    {
+        $menu = Menu::find((int) $request->input('id'));
+
+        if ($menu === null) {
+            return false;
+        }
+
+        return Menu::whereKey($menu->id)->orWhere('parent_id', $menu->id)->delete() > 0;
+    }
+
+    /**
+     * @param  array<string, mixed>  $data  Validated category fields
+     */
+    public function update(array $data, Menu $menu): void
+    {
+        $menu->update($data);
         Session::flash('success', 'Category update successful');
-        return true;
     }
 
     public function getId($id)
@@ -80,8 +76,9 @@ class MenuService
         $query = $menu->products()->select('id', 'name', 'price', 'price_sale', 'thumb')
             ->where('active', 1);
 
-        if ($request->input('price')) {
-            $query->orderBy('price', $request->input('price'));
+        if (in_array($request->input('price'), ['asc', 'desc'], true)) {
+            // Sort by what the customer pays, not by the crossed-out price.
+            $query->orderByRaw('CASE WHEN price_sale > 0 THEN price_sale ELSE price END '.$request->input('price'));
         }
 
         return $query

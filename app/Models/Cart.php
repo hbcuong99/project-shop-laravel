@@ -15,11 +15,11 @@ class Cart extends Model
         'customer_id',
         'product_id',
         'pty',
-        'price'
+        'price',
     ];
 
     public function product()
     {
-        return $this->hasOne(Product::class, 'id', 'product_id');
+        return $this->belongsTo(Product::class);
     }
 }

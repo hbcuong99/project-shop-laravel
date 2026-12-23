@@ -44,6 +44,9 @@ $('#upload').change(function (){
             } else {
                 alert('Upload File Error');
             }
+        },
+        error: function (xhr) {
+            alert(xhr.responseJSON?.message ?? 'Upload File Error');
         }
     });
 });

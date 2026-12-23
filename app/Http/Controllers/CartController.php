@@ -2,55 +2,60 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Http\Requests\Cart\CheckoutRequest;
 use App\Http\Services\CartService;
-use Illuminate\Support\Facades\Session;
+use Illuminate\Http\Request;
 
 class CartController extends Controller
 {
     protected $cartService;
 
-    public function __construct(CartService $cartService) {
+    public function __construct(CartService $cartService)
+    {
         $this->cartService = $cartService;
     }
 
-    public function index(Request $request) {
-        $result = $this->cartService->create($request);
-
-        if($result === false){
+    public function index(Request $request)
+    {
+        if ($this->cartService->create($request) === false) {
             return redirect()->back();
         }
 
         return redirect('/carts');
     }
 
-    public function show() {
-
-        $products = $this->cartService->getProduct();
+    public function show()
+    {
         return view('carts.list', [
             'title' => 'Cart',
-            'products' => $products,
-            'carts' => Session::get('carts')
+            'products' => $this->cartService->getProduct(),
+            'carts' => $this->cartService->items(),
         ]);
     }
 
-    public function update(Request $request) {
-        $this->cartService->update($request);
+    public function update(Request $request)
+    {
+        $validated = $request->validate([
+            'num_product' => 'required|array',
+            'num_product.*' => 'required|integer|min:0|max:'.CartService::MAX_QUANTITY,
+        ]);
+
+        $this->cartService->update($validated['num_product']);
 
         return redirect('/carts');
     }
 
-    public function remove($id) {
-        $carts = Session::get('carts');
-        unset($carts[$id]);
+    public function remove(int $id)
+    {
+        $this->cartService->remove($id);
 
-         Session::put('carts', $carts);
         return redirect('/carts');
     }
 
-    public function addCart(Request $request){
-        $this->cartService->addCart($request);
+    public function addCart(CheckoutRequest $request)
+    {
+        $this->cartService->addCart($request->validated());
 
-        return redirect()->back();
+        return redirect('/carts');
     }
 }

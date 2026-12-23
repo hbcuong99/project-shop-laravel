@@ -1,24 +1,22 @@
 @extends('admin.main')
 
 @section('head')
-    <script src="https://cdn.ckeditor.com/4.20.0/standard/ckeditor.js"></script>
+    <link rel="stylesheet" href="/template/admin/plugins/summernote/summernote-bs4.min.css">
 @endsection
 @section('content')
     <form action="" method="POST">
         <div class="card-body">
             <div class="form-group">
                 <label>Post Name</label>
-                <input type="text" name="name" value="{{ $post->name }}" class="form-control" placeholder="Enter name post">
+                <input type="text" name="name" value="{{ $post->name }}" class="form-control" placeholder="Enter post name">
             </div>
 
             <div class="form-group">
-                <label>Category</label>
-                <select class="form-control" name="parent_id" {{ $post->parent_id == 0 ? 'selected' : '' }}>
+                <label>Parent Post</label>
+                <select class="form-control" name="parent_id">
+                    <option value="0">Top level</option>
                     @foreach($posts as $postParent)
-                        <option value="{{ $postParent->id }}"
-                            {{ $post->parent_id == $postParent->id ? 'selected' : '' }}>
-                            {{ $postParent->name }}
-                        </option>
+                        <option value="{{ $postParent->id }}" @selected($post->parent_id == $postParent->id)>{{ $postParent->name }}</option>
                     @endforeach
                 </select>
             </div>
@@ -55,7 +53,5 @@
 @endsection
 
 @section('footer')
-    <script>
-        CKEDITOR.replace( 'content' );
-    </script>
+    @include('admin.editor')
 @endsection

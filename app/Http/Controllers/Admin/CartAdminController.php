@@ -3,32 +3,48 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Customer;
-use Illuminate\Http\Request;
 use App\Http\Services\CartService;
+use App\Models\Customer;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class CartAdminController extends Controller
 {
     protected $cartService;
 
-    public function __construct(CartService $cartService){
-        $this->cartService =$cartService;
+    public function __construct(CartService $cartService)
+    {
+        $this->cartService = $cartService;
     }
 
-    public function index(){
+    public function index()
+    {
         return view('admin.cart.customer', [
             'title' => 'Order List',
-            'customers' => $this->cartService->getCustomer()
+            'customers' => $this->cartService->getCustomer(),
         ]);
     }
 
-    public function show(Customer $customer){
+    public function show(Customer $customer)
+    {
         $carts = $this->cartService->getProductForCart($customer);
 
         return view('admin.cart.detail', [
-            'title' => 'Order details' . ' ' .$customer->name,
+            'title' => 'Order details'.' '.$customer->name,
             'customer' => $customer,
-            'carts' => $carts
+            'carts' => $carts,
         ]);
+    }
+
+    public function destroy(Request $request): JsonResponse
+    {
+        if ($this->cartService->destroy($request)) {
+            return response()->json([
+                'error' => false,
+                'message' => 'Successfully deleted the order',
+            ]);
+        }
+
+        return response()->json(['error' => true]);
     }
 }

@@ -3,13 +3,14 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Slider;
-use Illuminate\Http\Request;
+use App\Http\Requests\Slider\CreateFormRequest;
 use App\Http\Services\Slider\SliderService;
+use App\Models\Slider;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class SliderController extends Controller
 {
-
     protected $slider;
 
     public function __construct(SliderService $slider)
@@ -21,20 +22,13 @@ class SliderController extends Controller
     {
         return view('admin.slider.add', [
             'title' => 'Add New Slider',
-
         ]);
-
     }
 
-    public function store(Request $request)
+    public function store(CreateFormRequest $request)
     {
-        $this->validate($request, [
-            'name' => 'required',
-            'thumb' => 'required',
-            'url' => 'required',
-        ]);
+        $this->slider->insert($request->validated());
 
-        $this->slider->insert($request);
         return redirect()->back();
     }
 
@@ -42,44 +36,34 @@ class SliderController extends Controller
     {
         return view('admin.slider.list', [
             'title' => 'List Slider',
-            'sliders' => $this->slider->get()
+            'sliders' => $this->slider->get(),
         ]);
     }
 
-    public function show (Slider $slider) {
+    public function show(Slider $slider)
+    {
         return view('admin.slider.edit', [
-            'title' => 'List Slider',
-            'slider' => $slider
+            'title' => 'Edit Slider',
+            'slider' => $slider,
         ]);
     }
 
-    public function update(Request $request, Slider $slider)
+    public function update(CreateFormRequest $request, Slider $slider)
     {
-        $this->validate($request, [
-            'name' => 'required',
-            'thumb' => 'required',
-            'url' => 'required',
-        ]);
+        $this->slider->update($request->validated(), $slider);
 
-        $result = $this->slider->update($request, $slider);
-        if($result) {
-            return redirect('/admin/sliders/list');
-        }
-        return redirect()->back();
+        return redirect('/admin/sliders/list');
     }
 
-    public function destroy(Request $request)
+    public function destroy(Request $request): JsonResponse
     {
-        $result = $this->slider->destroy($request);
-        if ($result) {
+        if ($this->slider->destroy($request)) {
             return response()->json([
                 'error' => false,
-                'message' => 'Delete success slider'
+                'message' => 'Delete success slider',
             ]);
         }
 
-        return response()->json([
-            'error' => false
-        ]);
+        return response()->json(['error' => true]);
     }
 }
