@@ -1,42 +1,47 @@
 <?php
 
 namespace App\Http\Services\Menu;
+
 use App\Models\Menu;
 use Exception;
 use Illuminate\Support\Facades\Session;
 
-
 class MenuService
 {
-    public function getParent() {
+    public function getParent()
+    {
         return Menu::where('parent_id', 0)->get();
     }
 
-    public function show() {
+    public function show()
+    {
         return Menu::select('id', 'name')
             ->where('parent_id', 0)
             ->orderbyDesc('id')
             ->get();
     }
 
-    public function getAll(){
+    public function getAll()
+    {
         return Menu::orderbyDesc('id')->paginate(20);
     }
 
-    public function create($request){
-        try{
+    public function create($request)
+    {
+        try {
             Menu::create([
                 'name' => (string) $request->input('name'),
                 'parent_id' => (int) $request->input('parent_id'),
                 'description' => (string) $request->input('description'),
                 'content' => (string) $request->input('content'),
-                'active' => (string) $request->input('active')
+                'active' => (string) $request->input('active'),
             ]);
 
             Session::flash('success', 'Create a successful');
 
-        } catch (Exception $err){
+        } catch (Exception $err) {
             Session::flash('error', $err->getMessage());
+
             return false;
 
         }
@@ -45,19 +50,20 @@ class MenuService
 
     }
 
-    public function destroy($request){
+    public function destroy($request)
+    {
         $id = (int) $request->input('id');
         $menu = Menu::where('id', $id)->first();
-        if($menu){
+        if ($menu) {
             return Menu::where('id', $id)->orWhere('parent_id', $id)->delete();
         }
 
         return false;
     }
 
-    public function update($request, $menu) : bool
+    public function update($request, $menu): bool
     {
-        if ($request->input('parent_id') != $menu->id){
+        if ($request->input('parent_id') != $menu->id) {
             $menu->parent_id = (int) $request->input('parent_id');
         }
         $menu->name = (string) $request->input('name');
@@ -67,6 +73,7 @@ class MenuService
         $menu->save();
 
         Session::flash('success', 'Category update successful');
+
         return true;
     }
 

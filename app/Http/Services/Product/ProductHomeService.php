@@ -7,7 +7,9 @@ use App\Models\Product;
 class ProductHomeService
 {
     const LIMIT = 16;
-    public function get($page = null){
+
+    public function get($page = null)
+    {
 
         return Product::select('id', 'name', 'price', 'price_sale', 'thumb')
             ->orderbyDesc('id')
@@ -18,14 +20,16 @@ class ProductHomeService
             ->get();
     }
 
-    public function show($id) {
+    public function show($id)
+    {
         return Product::where('id', $id)
             ->where('active', 1)
             ->with('menu')
             ->firstOrFail();
     }
 
-    public function more($id){
+    public function more($id)
+    {
         return Product::select('id', 'name', 'price', 'price_sale', 'thumb')
             ->where('active', 1)
             ->where('id', '!=', $id)

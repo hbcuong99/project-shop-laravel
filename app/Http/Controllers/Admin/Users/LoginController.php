@@ -9,22 +9,23 @@ use Illuminate\Support\Facades\Session;
 
 class LoginController extends Controller
 {
-    public function index(){
+    public function index()
+    {
         return view('admin.users.login', [
-            'title' => 'Sign In'
+            'title' => 'Sign In',
         ]);
     }
 
     public function store(Request $request)
     {
-        $this->validate($request ,[
+        $this->validate($request, [
             'email' => 'required|email:filter',
-            'password' => 'required'
+            'password' => 'required',
         ]);
 
         if (Auth::attempt([
             'email' => $request->input('email'),
-            'password' => $request->input('password')
+            'password' => $request->input('password'),
         ], $request->input('remember'))) {
 
             return redirect()->route('main');

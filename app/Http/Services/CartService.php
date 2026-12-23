@@ -12,42 +12,50 @@ use Illuminate\Support\Facades\Session;
 
 class CartService
 {
-    public function create($request){
-        $qty = (int)$request->input('num-product');
-        $product_id = (int)$request->input('product_id');
+    public function create($request)
+    {
+        $qty = (int) $request->input('num-product');
+        $product_id = (int) $request->input('product_id');
 
-        if($qty <= 0 || $product_id <= 0) {
+        if ($qty <= 0 || $product_id <= 0) {
             Session::flash('error', 'Incorrect quantity or product');
+
             return false;
         }
 
         $carts = Session::get('carts');
 
-        if(is_null($carts)) {
+        if (is_null($carts)) {
             Session::put('carts', [
-                $product_id => $qty
+                $product_id => $qty,
             ]);
+
             return true;
 
         }
 
         $exists = Arr::exists($carts, $product_id);
-        if($exists) {
+        if ($exists) {
             $carts[$product_id] = $carts[$product_id] + $qty;
             Session::put('carts', $carts);
+
             return true;
         }
 
         $carts[$product_id] = $qty;
 
         Session::put('carts', $carts);
+
         return true;
 
     }
 
-    public function getProduct() {
+    public function getProduct()
+    {
         $carts = Session::get('carts');
-        if (is_null($carts)) return [];
+        if (is_null($carts)) {
+            return [];
+        }
 
         $productId = array_keys($carts);
 
@@ -57,8 +65,10 @@ class CartService
             ->get();
     }
 
-    public function update($request){
+    public function update($request)
+    {
         Session::put('carts', $request->input('num_product'));
+
         return true;
     }
 
@@ -69,15 +79,16 @@ class CartService
 
             $carts = Session::get('carts');
 
-            if (is_null($carts))
+            if (is_null($carts)) {
                 return false;
+            }
 
             $customer = Customer::create([
                 'name' => $request->input('name'),
                 'phone' => $request->input('phone'),
                 'address' => $request->input('address'),
                 'email' => $request->input('email'),
-                'content' => $request->input('content')
+                'content' => $request->input('content'),
             ]);
 
             $this->infoProductCart($carts, $customer->id);
@@ -85,13 +96,14 @@ class CartService
             DB::commit();
             Session::flash('success', 'Đặt Hàng Thành Công');
 
-            #Queue
+            // Queue
             SendMail::dispatch($request->input('email'))->delay(now()->addSeconds(2));
 
             Session::forget('carts');
         } catch (\Exception $err) {
             DB::rollBack();
             Session::flash('error', 'Đặt Hàng Lỗi, Vui lòng thử lại sau');
+
             return false;
         }
 
@@ -111,20 +123,22 @@ class CartService
             $data[] = [
                 'customer_id' => $customer_id,
                 'product_id' => $product->id,
-                'pty'   => $carts[$product->id],
-                'price' => $product->price_sale != 0 ? $product->price_sale : $product->price
+                'pty' => $carts[$product->id],
+                'price' => $product->price_sale != 0 ? $product->price_sale : $product->price,
             ];
         }
 
         return Cart::insert($data);
     }
 
-    public function getCustomer(){
+    public function getCustomer()
+    {
         return Customer::orderByDesc('id')->paginate(15);
     }
 
-    public function getProductForCart($customer) {
-        return $customer->carts()->with(['product' => function($query) {
+    public function getProductForCart($customer)
+    {
+        return $customer->carts()->with(['product' => function ($query) {
             $query->select('id', 'name', 'thumb');
         }])->get();
     }

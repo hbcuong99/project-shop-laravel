@@ -10,15 +10,14 @@ class CartComposer
 {
     protected $users;
 
-    public function __construct()
-    {
-
-    }
+    public function __construct() {}
 
     public function compose(View $view)
     {
         $carts = Session::get('carts');
-        if (is_null($carts)) return [];
+        if (is_null($carts)) {
+            return [];
+        }
 
         $productId = array_keys($carts);
 
@@ -29,5 +28,4 @@ class CartComposer
 
         $view->with('products', $products);
     }
-
 }

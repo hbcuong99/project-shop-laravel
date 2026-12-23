@@ -2,14 +2,14 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Http\Services\Menu\MenuService;
 use App\Http\Services\Slider\SliderService;
+use Illuminate\Http\Request;
 
 class ShopMenuController extends Controller
 {
-
     protected $menuService;
+
     protected $sliderService;
 
     public function __construct(MenuService $menuService, SliderService $sliderService)
@@ -18,7 +18,8 @@ class ShopMenuController extends Controller
         $this->sliderService = $sliderService;
     }
 
-    public function index(Request $request, $id, $slug = '') {
+    public function index(Request $request, $id, $slug = '')
+    {
         $menu = $this->menuService->getId($id);
 
         $menus = $this->menuService->show();
@@ -32,7 +33,7 @@ class ShopMenuController extends Controller
             'products' => $products,
             'menu' => $menu,
             'sliders' => $slider,
-            'menus' => $menus
+            'menus' => $menus,
         ]);
     }
 }

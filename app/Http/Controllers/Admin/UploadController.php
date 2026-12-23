@@ -3,14 +3,15 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use App\Http\Services\UploadService;
+use Illuminate\Http\Request;
 
 class UploadController extends Controller
 {
     protected $upload;
 
-    public function __construct(UploadService $upload) {
+    public function __construct(UploadService $upload)
+    {
         $this->upload = $upload;
     }
 
@@ -20,14 +21,13 @@ class UploadController extends Controller
         if ($url !== false) {
             return response()->json([
                 'error' => false,
-                'url' => $url
+                'url' => $url,
             ]);
         }
 
         return response()->json([
-            'error' => true
+            'error' => true,
         ]);
 
     }
-
 }

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Product extends Model
 {
@@ -17,10 +18,10 @@ class Product extends Model
         'menu_id',
         'price',
         'price_sale',
-        'thumb'
+        'thumb',
     ];
 
-    public function menu(): \Illuminate\Database\Eloquent\Relations\HasOne
+    public function menu(): HasOne
     {
         return $this->hasOne(Menu::class, 'id', 'menu_id');
     }

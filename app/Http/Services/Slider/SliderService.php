@@ -9,7 +9,8 @@ use Illuminate\Support\Facades\Storage;
 
 class SliderService
 {
-    public function insert($request){
+    public function insert($request)
+    {
         try {
             Slider::create($request->input());
             Session::flash('success', 'Add slider success');
@@ -17,8 +18,10 @@ class SliderService
         } catch (\Exception $err) {
             Session::flash('error', 'Add slider error');
             Log::info($err->getMessage());
+
             return false;
         }
+
         return true;
     }
 
@@ -27,7 +30,8 @@ class SliderService
         return Slider::orderbyDesc('id')->paginate(15);
     }
 
-    public function update($request, $slider){
+    public function update($request, $slider)
+    {
         try {
             $slider->fill($request->input());
             $slider->save();
@@ -35,24 +39,29 @@ class SliderService
         } catch (\Exception $err) {
             Session::flash('error', 'Update slider error');
             Log::info($err->getMessage());
+
             return false;
         }
+
         return true;
     }
 
-    public function destroy($request){
+    public function destroy($request)
+    {
         $slider = Slider::where('id', $request->input('id'))->first();
         if ($slider) {
             $path = str_replace('storage', 'public', $slider->thumb);
             Storage::delete($path);
             $slider->delete();
+
             return true;
         }
+
         return false;
     }
 
-    public function show(){
+    public function show()
+    {
         return Slider::where('active', 1)->orderbyDesc('sort_by')->get();
     }
-
 }

@@ -25,7 +25,7 @@ class CreateFormRequest extends FormRequest
     {
         return [
             'name' => 'required',
-            'thumb' => 'required'
+            'thumb' => 'required',
         ];
     }
 
@@ -33,7 +33,7 @@ class CreateFormRequest extends FormRequest
     {
         return [
             'name.required' => 'Please enter post name',
-            'thumb.required' => 'Please add a photo of the product'
+            'thumb.required' => 'Please add a photo of the product',
         ];
     }
 }

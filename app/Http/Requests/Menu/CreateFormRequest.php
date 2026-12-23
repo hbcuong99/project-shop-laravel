@@ -24,14 +24,14 @@ class CreateFormRequest extends FormRequest
     public function rules()
     {
         return [
-            'name' => 'required'
+            'name' => 'required',
         ];
     }
 
     public function messages()
     {
         return [
-            'name.required' => 'Please enter category name'
+            'name.required' => 'Please enter category name',
         ];
     }
 }

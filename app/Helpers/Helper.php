@@ -1,27 +1,29 @@
 <?php
 
 namespace App\Helpers;
+
 use Illuminate\Support\Str;
 
 class Helper
 {
-    public static function menu($menus, $parent_id = 0, $char = ''){
+    public static function menu($menus, $parent_id = 0, $char = '')
+    {
         $html = '';
 
-        foreach ($menus as $key => $menu){
-            if($menu->parent_id == $parent_id){
+        foreach ($menus as $key => $menu) {
+            if ($menu->parent_id == $parent_id) {
                 $html .= '
                 <tr>
-                    <td>' . $menu->id .'</td>
-                    <td>' . $char . $menu->name .'</td>
-                    <td>' . self::active($menu->active) .'</td>
-                    <td>' . $menu->updated_at .'</td>
+                    <td>'.$menu->id.'</td>
+                    <td>'.$char.$menu->name.'</td>
+                    <td>'.self::active($menu->active).'</td>
+                    <td>'.$menu->updated_at.'</td>
                     <td>
-                        <a class="btn btn-primary btn-sm" href="/admin/menus/edit/' . $menu->id . '">
+                        <a class="btn btn-primary btn-sm" href="/admin/menus/edit/'.$menu->id.'">
                         <i class="fas fa-edit"></i>
                         </a>
                         <a href="#" class="btn btn-danger btn-sm"
-                            onclick="removeRow(' . $menu->id . ', \'/admin/menus/destroy\')">
+                            onclick="removeRow('.$menu->id.', \'/admin/menus/destroy\')">
                             <i class="fas fa-trash"></i>
                         </a>
                     </td>
@@ -30,35 +32,37 @@ class Helper
 
                 unset($menus[$key]);
 
-                $html .= self::menu($menus, $menu->id, $char .'--');
+                $html .= self::menu($menus, $menu->id, $char.'--');
             }
         }
+
         return $html;
     }
 
-    public static function active ($active = 0) : string
+    public static function active($active = 0): string
     {
         return $active == 0 ? '<span class="btn btn-danger btn-xs">NO</span>'
                 : '<span class="btn btn-success btn-xs">YES</span>';
     }
 
-    public static function post($posts, $parent_id = 0, $char = ''){
+    public static function post($posts, $parent_id = 0, $char = '')
+    {
         $html = '';
 
-        foreach ($posts as $key => $post){
-            if($post->parent_id == $parent_id){
+        foreach ($posts as $key => $post) {
+            if ($post->parent_id == $parent_id) {
                 $html .= '
                 <tr>
-                    <td>' . $post->id .'</td>
-                    <td>' . $post->name .'</td>
-                    <td>' . self::active($post->active) .'</td>
-                    <td>' . $post->updated_at .'</td>
+                    <td>'.$post->id.'</td>
+                    <td>'.$post->name.'</td>
+                    <td>'.self::active($post->active).'</td>
+                    <td>'.$post->updated_at.'</td>
                     <td>
-                        <a class="btn btn-primary btn-sm" href="/admin/posts/edit/' . $post->id . '">
+                        <a class="btn btn-primary btn-sm" href="/admin/posts/edit/'.$post->id.'">
                         <i class="fas fa-edit"></i>
                         </a>
                         <a href="#" class="btn btn-danger btn-sm"
-                            onclick="removeRow(' . $post->id . ', \'/admin/posts/destroy\')">
+                            onclick="removeRow('.$post->id.', \'/admin/posts/destroy\')">
                             <i class="fas fa-trash"></i>
                         </a>
                     </td>
@@ -67,21 +71,22 @@ class Helper
 
                 unset($posts[$key]);
 
-                $html .= self::post($posts, $post->id, $char .'--');
+                $html .= self::post($posts, $post->id, $char.'--');
             }
         }
+
         return $html;
     }
 
-    public static function menus($menus, $parent_id = 0) : string
+    public static function menus($menus, $parent_id = 0): string
     {
         $html = '';
         foreach ($menus as $key => $menu) {
-            if($menu->parent_id == $parent_id) {
+            if ($menu->parent_id == $parent_id) {
                 $html .= '
                     <li>
-                        <a href="/category/' . $menu->id . '-' . Str::slug($menu->name, '-') .'.html">
-                            ' . $menu->name . '
+                        <a href="/category/'.$menu->id.'-'.Str::slug($menu->name, '-').'.html">
+                            '.$menu->name.'
                         </a>';
 
                 unset($menus[$key]);
@@ -89,9 +94,9 @@ class Helper
                 if (self::isChild($menus, $menu->id)) {
                     $html .= '<ul class="sub-menu">';
                     $html .= self::menus($menus, $menu->id);
-                    $html .='</ul>';
+                    $html .= '</ul>';
                 }
-                    $html .='</li>
+                $html .= '</li>
                 ';
             }
         }
@@ -99,10 +104,10 @@ class Helper
         return $html;
     }
 
-    public static function isChild($menus, $id) : bool
+    public static function isChild($menus, $id): bool
     {
         foreach ($menus as $menu) {
-            if($menu->parent_id == $id) {
+            if ($menu->parent_id == $id) {
                 return true;
             }
         }
@@ -110,9 +115,15 @@ class Helper
         return false;
     }
 
-    public static function price ($price = 0, $priceSale = 0){
-        if ( $price != 0 ) return number_format($price);
-        if ( $priceSale != 0 ) return number_format($priceSale);
+    public static function price($price = 0, $priceSale = 0)
+    {
+        if ($price != 0) {
+            return number_format($price);
+        }
+        if ($priceSale != 0) {
+            return number_format($priceSale);
+        }
+
         return '<a href="/contract.html">Contract</a>';
 
     }
