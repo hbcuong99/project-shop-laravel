@@ -5,7 +5,9 @@ the versions follow [Semantic Versioning](https://semver.org).
 
 ## [Unreleased]
 
-Planned as version 1.0.0, the first tagged release. See
+## [1.0.0] - 2026-12-23
+
+The first tagged release. See
 [Upgrading from the Laravel 9 version](docs/INSTALLATION.md#upgrading-from-the-laravel-9-version).
 
 ### Added
@@ -53,3 +55,6 @@ Planned as version 1.0.0, the first tagged release. See
 ### Removed
 
 - Unused Vite scaffolding and the Guzzle, Sail and Ignition packages
+
+[Unreleased]: https://github.com/hbcuong99/project-shop-laravel/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/hbcuong99/project-shop-laravel/releases/tag/v1.0.0
