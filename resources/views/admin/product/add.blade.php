@@ -1,7 +1,7 @@
 @extends('admin.main')
 
 @section('head')
-    <script src="https://cdn.ckeditor.com/4.20.0/standard/ckeditor.js"></script>
+    <link rel="stylesheet" href="/template/admin/plugins/summernote/summernote-bs4.min.css">
 @endsection
 @section('content')
     <form action="" method="POST">
@@ -12,14 +12,14 @@
                         <div class="form-group">
                             <div class="form-group">
                                 <label>Product Name</label>
-                                <input type="text" name="name" value="{{ old('name') }}" class="form-control" placeholder="Enter name product">
+                                <input type="text" name="name" value="{{ old('name') }}" class="form-control" placeholder="Enter product name">
                             </div>
                         </div>
                         <!-- /.form-group -->
                         <div class="form-group">
                             <div class="form-group">
                                 <label>Price</label>
-                                <input type="text" name="price" value="{{ old('price') }}" class="form-control" placeholder="Enter name price">
+                                <input type="text" name="price" value="{{ old('price') }}" class="form-control" placeholder="Enter price">
                             </div>
                         </div>
                         <!-- /.form-group -->
@@ -29,16 +29,16 @@
                         <div class="form-group">
                             <label>Product Category</label>
                             <select class="form-control" name="menu_id">
-                                <option value="0">Parent Product</option>
-                                @foreach($products as $product)
-                                    <option value="{{ $product->id }}">{{ $product->name }}</option>
+                                <option value="0">No category</option>
+                                @foreach($menus as $menu)
+                                    <option value="{{ $menu->id }}" @selected(old('menu_id') == $menu->id)>{{ $menu->name }}</option>
                                 @endforeach
                             </select>
                         </div>
                         <!-- /.form-group -->
                         <div class="form-group">
                             <label>Price Sale</label>
-                            <input type="text" name="price_sale" value="{{ old('price_sale') }}" class="form-control" placeholder="Enter name price sale">
+                            <input type="text" name="price_sale" value="{{ old('price_sale') }}" class="form-control" placeholder="Enter sale price">
                         </div>
                         <!-- /.form-group -->
                     </div>
@@ -49,12 +49,12 @@
 
             <div class="form-group">
                 <label>Description</label>
-                <textarea name="description" value="{{ old('description') }}" class="form-control"></textarea>
+                <textarea name="description" class="form-control">{{ old('description') }}</textarea>
             </div>
 
             <div class="form-group">
                 <label>Detailed Description</label>
-                <textarea name="content" value="{{ old('content') }}" class="form-control"></textarea>
+                <textarea name="content" class="form-control">{{ old('content') }}</textarea>
             </div>
 
             <div class="form-group">
@@ -63,17 +63,17 @@
                 <div id="image_show">
 
                 </div>
-                <input type="hidden" name="thumb" id="thumb">
+                <input type="hidden" name="thumb" value="{{ old('thumb') }}" id="thumb">
             </div>
 
             <div class="form-group">
                 <label>Active</label>
                 <div class="custom-control custom-radio">
-                    <input class="custom-control-input" value="1" type="radio" id="active" name="active">
+                    <input class="custom-control-input" value="1" type="radio" id="active" name="active" checked>
                     <label for="active" class="custom-control-label">Yes</label>
                 </div>
                 <div class="custom-control custom-radio">
-                    <input class="custom-control-input" value="0" type="radio" id="no_active" name="no_active">
+                    <input class="custom-control-input" value="0" type="radio" id="no_active" name="active">
                     <label for="no_active" class="custom-control-label">No</label>
                 </div>
             </div>
@@ -88,7 +88,5 @@
 @endsection
 
 @section('footer')
-    <script>
-        CKEDITOR.replace( 'content' );
-    </script>
+    @include('admin.editor')
 @endsection

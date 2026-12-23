@@ -8,7 +8,6 @@ use App\Http\Services\Product\ProductService;
 use App\Models\Product;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\Response;
 
 class ProductController extends Controller
 {
@@ -19,11 +18,6 @@ class ProductController extends Controller
         $this->productService = $productService;
     }
 
-    /**
-     * Display a listing of the resource.
-     *
-     * @return Response
-     */
     public function index()
     {
         return view('admin.product.list', [
@@ -32,39 +26,21 @@ class ProductController extends Controller
         ]);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return Response
-     */
     public function create()
     {
         return view('admin.product.add', [
             'title' => 'Add new product',
-            'products' => $this->productService->getMenu(),
+            'menus' => $this->productService->getMenu(),
         ]);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  Request  $request
-     * @return Response
-     */
     public function store(CreateFormRequest $request)
     {
-        $this->productService->insert($request);
+        $this->productService->insert($request->validated());
 
         return redirect()->back();
-
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return Response
-     */
     public function show(Product $product)
     {
         return view('admin.product.edit', [
@@ -74,34 +50,16 @@ class ProductController extends Controller
         ]);
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  int  $id
-     * @return Response
-     */
-    public function update(Request $request, Product $product)
+    public function update(CreateFormRequest $request, Product $product)
     {
-        $result = $this->productService->update($request, $product);
+        $this->productService->update($request->validated(), $product);
 
-        if ($result) {
-            return redirect('/admin/products/list');
-        }
-
-        return redirect()->back();
-
+        return redirect('/admin/products/list');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return Response
-     */
     public function destroy(Request $request): JsonResponse
     {
-        $result = $this->productService->delete($request);
-        if ($result) {
+        if ($this->productService->delete($request)) {
             return response()->json([
                 'error' => false,
                 'message' => 'Successfully deleted the item',

@@ -2,24 +2,20 @@
 
 namespace App\Http\Services;
 
+use Illuminate\Http\UploadedFile;
+
 class UploadService
 {
-    public function store($request)
+    /**
+     * Store an image on the public disk and return its URL path.
+     *
+     * The file name is generated: a client-supplied name could overwrite
+     * another upload or carry an executable extension.
+     */
+    public function store(UploadedFile $file): string|false
     {
-        if ($request->hasFile('file')) {
+        $path = $file->store('uploads/'.date('Y/m/d'), 'public');
 
-            try {
-
-                $name = $request->file('file')->getClientOriginalName();
-                $pathFull = 'uploads/'.date('Y/m/d');
-                $path = $request->file('file')->storeAs(
-                    'public/'.$pathFull, $name
-                );
-
-                return '/storage/'.$pathFull.'/'.$name;
-            } catch (\Exception $error) {
-                return false;
-            }
-        }
+        return $path === false ? false : '/storage/'.$path;
     }
 }

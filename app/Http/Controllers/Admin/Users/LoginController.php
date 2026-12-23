@@ -18,21 +18,29 @@ class LoginController extends Controller
 
     public function store(Request $request)
     {
-        $this->validate($request, [
-            'email' => 'required|email:filter',
-            'password' => 'required',
+        $credentials = $request->validate([
+            'email' => 'required|string|email:filter',
+            'password' => 'required|string',
         ]);
 
-        if (Auth::attempt([
-            'email' => $request->input('email'),
-            'password' => $request->input('password'),
-        ], $request->input('remember'))) {
+        if (Auth::attempt($credentials, $request->boolean('remember'))) {
+            $request->session()->regenerate();
 
-            return redirect()->route('main');
+            return redirect()->intended(route('main'));
         }
 
         Session::flash('error', 'Email or password is incorrect');
 
-        return redirect()->back();
+        return redirect()->back()->withInput($request->only('email'));
+    }
+
+    public function destroy(Request $request)
+    {
+        Auth::logout();
+
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('login');
     }
 }

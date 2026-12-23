@@ -28,7 +28,7 @@ class PostController extends Controller
 
     public function store(CreateFormRequest $request)
     {
-        $this->postService->create($request);
+        $this->postService->create($request->validated());
 
         return redirect()->back();
     }
@@ -59,16 +59,16 @@ class PostController extends Controller
     public function show(Post $post)
     {
         return view('admin.post.edit', [
-            'title' => 'Edit category: '.$post->name,
+            'title' => 'Edit post: '.$post->name,
             'post' => $post,
-            'posts' => $this->postService->getParent(),
+            'posts' => $this->postService->getParent($post->id),
         ]);
 
     }
 
     public function update(Post $post, CreateFormRequest $request)
     {
-        $this->postService->update($request, $post);
+        $this->postService->update($request->validated(), $post);
 
         return redirect('/admin/posts/list');
 

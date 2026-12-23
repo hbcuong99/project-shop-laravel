@@ -8,14 +8,12 @@ class ProductHomeService
 {
     const LIMIT = 16;
 
-    public function get($page = null)
+    public function get(int $page = 0)
     {
-
         return Product::select('id', 'name', 'price', 'price_sale', 'thumb')
+            ->where('active', 1)
             ->orderbyDesc('id')
-            ->when($page != null, function ($query) use ($page) {
-                $query->offset($page * self::LIMIT);
-            })
+            ->offset($page * self::LIMIT)
             ->limit(self::LIMIT)
             ->get();
     }

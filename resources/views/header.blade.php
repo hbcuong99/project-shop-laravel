@@ -7,7 +7,7 @@
             <nav class="limiter-menu-desktop container">
 
                 <!-- Logo desktop -->
-                <a href="#" class="logo">
+                <a href="/" class="logo">
                     <img src="/template/images/icons/logo-01.png" alt="IMG-LOGO">
                 </a>
 
@@ -19,10 +19,6 @@
                         </li>
 
                         {!! $menusHtml !!}
-
-                        <li>
-                            <a href="contact.html">Contact</a>
-                        </li>
                     </ul>
                 </div>
 
@@ -33,7 +29,7 @@
                     </div>
 
                     <div class="icon-header-item cl2 hov-cl1 trans-04 p-l-22 p-r-11 icon-header-noti js-show-cart"
-                         data-notify="{{ !is_null(\Session::get('carts')) ? count(\Session::get('carts')) : 0 }}">
+                         data-notify="{{ $cartCount }}">
                         <i class="zmdi zmdi-shopping-cart"></i>
                     </div>
 
@@ -46,7 +42,7 @@
     <div class="wrap-header-mobile">
         <!-- Logo moblie -->
         <div class="logo-mobile">
-            <a href="index.html"><img src="/template/images/icons/logo-01.png" alt="IMG-LOGO"></a>
+            <a href="/"><img src="/template/images/icons/logo-01.png" alt="IMG-LOGO"></a>
         </div>
 
         <!-- Icon header -->
@@ -56,7 +52,7 @@
             </div>
 
             <div class="icon-header-item cl2 hov-cl1 trans-04 p-r-11 p-l-10 icon-header-noti js-show-cart"
-                 data-notify="2">
+                 data-notify="{{ $cartCount }}">
                 <i class="zmdi zmdi-shopping-cart"></i>
             </div>
 
@@ -84,10 +80,6 @@
             </li>
 
             {!! $menusHtml !!}
-
-            <li>
-                <a href="contact.html">Contact</a>
-            </li>
         </ul>
     </div>
 

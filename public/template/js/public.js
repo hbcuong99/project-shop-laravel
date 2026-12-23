@@ -6,7 +6,7 @@ $.ajaxSetup({
 
 function loadMore(){
 
-    const page = $('#page').val();
+    const page = Number($('#page').val());
     $.ajax({
         type: 'POST',
         dataType: 'JSON',

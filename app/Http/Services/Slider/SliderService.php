@@ -3,26 +3,19 @@
 namespace App\Http\Services\Slider;
 
 use App\Models\Slider;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class SliderService
 {
-    public function insert($request)
+    /**
+     * @param  array<string, mixed>  $data  Validated slider fields
+     */
+    public function insert(array $data): void
     {
-        try {
-            Slider::create($request->input());
-            Session::flash('success', 'Add slider success');
-
-        } catch (\Exception $err) {
-            Session::flash('error', 'Add slider error');
-            Log::info($err->getMessage());
-
-            return false;
-        }
-
-        return true;
+        Slider::create($data);
+        Session::flash('success', 'Add slider success');
     }
 
     public function get()
@@ -30,34 +23,28 @@ class SliderService
         return Slider::orderbyDesc('id')->paginate(15);
     }
 
-    public function update($request, $slider)
+    /**
+     * @param  array<string, mixed>  $data  Validated slider fields
+     */
+    public function update(array $data, Slider $slider): void
     {
-        try {
-            $slider->fill($request->input());
-            $slider->save();
-            Session::flash('success', 'Update slider success');
-        } catch (\Exception $err) {
-            Session::flash('error', 'Update slider error');
-            Log::info($err->getMessage());
+        $slider->update($data);
+        Session::flash('success', 'Update slider success');
+    }
 
+    public function destroy($request): bool
+    {
+        $slider = Slider::find((int) $request->input('id'));
+
+        if ($slider === null) {
             return false;
         }
 
-        return true;
-    }
-
-    public function destroy($request)
-    {
-        $slider = Slider::where('id', $request->input('id'))->first();
-        if ($slider) {
-            $path = str_replace('storage', 'public', $slider->thumb);
-            Storage::delete($path);
-            $slider->delete();
-
-            return true;
+        if (Str::startsWith($slider->thumb, '/storage/uploads/')) {
+            Storage::disk('public')->delete(Str::after($slider->thumb, '/storage/'));
         }
 
-        return false;
+        return (bool) $slider->delete();
     }
 
     public function show()

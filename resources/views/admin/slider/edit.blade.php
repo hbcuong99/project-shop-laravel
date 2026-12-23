@@ -6,7 +6,7 @@
 
             <div class="form-group">
                 <label>Slider Name</label>
-                <input type="text" name="name" value="{{ $slider->name }}" class="form-control" placeholder="Enter name slider">
+                <input type="text" name="name" value="{{ $slider->name }}" class="form-control" placeholder="Enter slider name">
             </div>
 
             <div class="form-group">

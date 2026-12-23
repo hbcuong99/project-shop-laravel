@@ -25,7 +25,7 @@ class ShopMainController extends Controller
     public function index()
     {
         return view('home', [
-            'title' => 'Shop CuongHB',
+            'title' => config('app.name'),
             'menus' => $this->menu->show(),
             'sliders' => $this->slider->show(),
             'products' => $this->product->get(),
@@ -34,7 +34,7 @@ class ShopMainController extends Controller
 
     public function loadProduct(Request $request)
     {
-        $page = $request->input('page', 0);
+        $page = (int) $request->validate(['page' => 'required|integer|min:0|max:100000'])['page'];
         $result = $this->product->get($page);
         if (count($result) != 0) {
             $html = view('products.list', ['products' => $result])->render();

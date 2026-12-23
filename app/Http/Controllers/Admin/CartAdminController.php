@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Services\CartService;
 use App\Models\Customer;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class CartAdminController extends Controller
 {
@@ -32,5 +34,17 @@ class CartAdminController extends Controller
             'customer' => $customer,
             'carts' => $carts,
         ]);
+    }
+
+    public function destroy(Request $request): JsonResponse
+    {
+        if ($this->cartService->destroy($request)) {
+            return response()->json([
+                'error' => false,
+                'message' => 'Successfully deleted the order',
+            ]);
+        }
+
+        return response()->json(['error' => true]);
     }
 }

@@ -17,21 +17,19 @@
             <ul class="header-cart-wrapitem w-full">
                 @if(count($products) > 0)
                     @foreach($products as $key => $product)
-                        @php $price= \App\Helpers\Helper::price($product->price, $product->price_sale);
-                        $sumPriceCart += $product->price_sale != 0 ? $product->price_sale : $product->price;
-                        @endphp
+                        @php $sumPriceCart += $product->finalPrice() * $carts[$product->id]; @endphp
                 <li class="header-cart-item flex-w flex-t m-b-12">
                     <div class="header-cart-item-img">
                         <img src="{{ $product->thumb }}" alt="IMG">
                     </div>
 
                     <div class="header-cart-item-txt p-t-8">
-                        <a href="#" class="header-cart-item-name m-b-18 hov-cl1 trans-04">
+                        <a href="/product/{{ $product->id }}-{{ \Illuminate\Support\Str::slug($product->name) }}.html" class="header-cart-item-name m-b-18 hov-cl1 trans-04">
                             {{ $product->name }}
                         </a>
 
                         <span class="header-cart-item-info">
-                            {!! \App\Helpers\Helper::price($product->price, $product->price_sale) !!}
+                            {{ $carts[$product->id] }} x {{ \App\Helpers\Helper::money($product->finalPrice()) }}
 							</span>
                     </div>
                 </li>
@@ -41,7 +39,7 @@
 
             <div class="w-full">
                 <div class="header-cart-total w-full p-tb-40">
-                    Total: {{  number_format($sumPriceCart, '0', '', '.') }}
+                    Total: {{ \App\Helpers\Helper::money($sumPriceCart) }}
                 </div>
 
                 <div class="header-cart-buttons flex-w w-full">

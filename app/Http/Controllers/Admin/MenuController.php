@@ -28,7 +28,7 @@ class MenuController extends Controller
 
     public function store(CreateFormRequest $request)
     {
-        $this->menuService->create($request);
+        $this->menuService->create($request->validated());
 
         return redirect()->back();
     }
@@ -61,14 +61,14 @@ class MenuController extends Controller
         return view('admin.menu.edit', [
             'title' => 'Edit category: '.$menu->name,
             'menu' => $menu,
-            'menus' => $this->menuService->getParent(),
+            'menus' => $this->menuService->getParent($menu->id),
         ]);
 
     }
 
     public function update(Menu $menu, CreateFormRequest $request)
     {
-        $this->menuService->update($request, $menu);
+        $this->menuService->update($request->validated(), $menu);
 
         return redirect('/admin/menus/list');
 

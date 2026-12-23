@@ -1,7 +1,11 @@
 @extends('main')
 
 @section('content')
-    <form class="bg0 p-t-130 p-b-85" method="post">
+    {{-- Separate forms, so that pressing Enter in the customer fields places the order. --}}
+    <form id="update-cart" action="/update-cart" method="post">@csrf</form>
+    <form id="remove-item" method="post">@csrf</form>
+
+    <form class="bg0 p-t-130 p-b-85" action="/carts" method="post">
         @include('admin.alert')
 
         @if (count($products) != 0)
@@ -24,7 +28,7 @@
 
                                     @foreach($products as $key => $product)
                                         @php
-                                            $price = $product->price_sale != 0 ? $product->price_sale : $product->price;
+                                            $price = $product->finalPrice();
                                             $priceEnd = $price * $carts[$product->id];
                                             $total += $priceEnd;
                                         @endphp
@@ -35,14 +39,14 @@
                                                 </div>
                                             </td>
                                             <td class="column-2">{{ $product->name }}</td>
-                                            <td class="column-3">{{ number_format($price, 0, '', '.') }}</td>
+                                            <td class="column-3">{{ \App\Helpers\Helper::money($price) }}</td>
                                             <td class="column-4">
                                                 <div class="wrap-num-product flex-w m-l-auto m-r-0">
                                                     <div class="btn-num-product-down cl8 hov-btn3 trans-04 flex-c-m">
                                                         <i class="fs-16 zmdi zmdi-minus"></i>
                                                     </div>
 
-                                                    <input class="mtext-104 cl3 txt-center num-product" type="number"
+                                                    <input class="mtext-104 cl3 txt-center num-product" type="number" min="0" form="update-cart"
                                                            name="num_product[{{ $product->id }}]" value="{{ $carts[$product->id] }}">
 
                                                     <div class="btn-num-product-up cl8 hov-btn3 trans-04 flex-c-m">
@@ -50,9 +54,9 @@
                                                     </div>
                                                 </div>
                                             </td>
-                                            <td class="column-5">{{ number_format($priceEnd, 0, '', '.') }}</td>
+                                            <td class="column-5">{{ \App\Helpers\Helper::money($priceEnd) }}</td>
                                             <td class="p-r-15">
-                                                <a href="/carts/delete/{{ $product->id }}">Delete</a>
+                                                <button type="submit" class="hov-cl1 trans-04" form="remove-item" formaction="/carts/delete/{{ $product->id }}">Delete</button>
                                             </td>
                                         </tr>
                                     @endforeach
@@ -71,7 +75,7 @@
                                     </div>
                                 </div>
 
-                                <input type="submit" value="Update Cart" formaction="/update-cart"
+                                <input type="submit" value="Update Cart" form="update-cart"
                                        class="flex-c-m stext-101 cl2 size-119 bg8 bor13 hov-btn3 p-lr-15 trans-04 pointer m-tb-10">
                                 @csrf
                             </div>
@@ -93,7 +97,7 @@
 
                                 <div class="size-209 p-t-1">
                                     <span class="mtext-110 cl2">
-                                        {{ number_format($total, 0, '', '.') }}
+                                        {{ \App\Helpers\Helper::money($total) }}
                                     </span>
                                 </div>
                             </div>
@@ -108,23 +112,23 @@
                                         </span>
 
                                         <div class="bor8 bg0 m-b-12">
-                                            <input class="stext-111 cl8 plh3 size-111 p-lr-15" type="text" name="name" placeholder="Customer name" required>
+                                            <input class="stext-111 cl8 plh3 size-111 p-lr-15" type="text" name="name" value="{{ old('name') }}" placeholder="Customer name" required>
                                         </div>
 
                                         <div class="bor8 bg0 m-b-12">
-                                            <input class="stext-111 cl8 plh3 size-111 p-lr-15" type="text" name="phone" placeholder="Phone number" required>
+                                            <input class="stext-111 cl8 plh3 size-111 p-lr-15" type="text" name="phone" value="{{ old('phone') }}" placeholder="Phone number" required>
                                         </div>
 
                                         <div class="bor8 bg0 m-b-12">
-                                            <input class="stext-111 cl8 plh3 size-111 p-lr-15" type="text" name="address" placeholder="Delivery address">
+                                            <input class="stext-111 cl8 plh3 size-111 p-lr-15" type="text" name="address" value="{{ old('address') }}" placeholder="Delivery address" required>
                                         </div>
 
                                         <div class="bor8 bg0 m-b-12">
-                                            <input class="stext-111 cl8 plh3 size-111 p-lr-15" type="text" name="email" placeholder="Email">
+                                            <input class="stext-111 cl8 plh3 size-111 p-lr-15" type="email" name="email" value="{{ old('email') }}" placeholder="Email" required>
                                         </div>
 
                                         <div class="bor8 bg0 m-b-12">
-                                            <textarea class="cl8 plh3 size-111 p-lr-15" name="content"></textarea>
+                                            <textarea class="cl8 plh3 size-111 p-lr-15" name="content" placeholder="Note">{{ old('content') }}</textarea>
                                         </div>
 
                                     </div>
@@ -138,8 +142,8 @@
                     </div>
                 </div>
             </div>
+        @else
+            <div class="text-center"><h2>Cart is empty</h2></div>
+        @endif
     </form>
-    @else
-        <div class="text-center"><h2>Cart is empty</h2></div>
-    @endif
 @endsection
