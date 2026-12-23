@@ -107,4 +107,15 @@ return [
 
     'prefix' => env('CACHE_PREFIX', Str::slug(env('APP_NAME', 'laravel'), '_').'_cache_'),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Serializable Classes
+    |--------------------------------------------------------------------------
+    |
+    | No PHP objects are cached by this application, so none may be restored.
+    |
+    */
+
+    'serializable_classes' => false,
+
 ];
